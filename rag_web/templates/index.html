@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RAG Web - 智能文档问答系统</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📚 RAG Web</h1>
+            <p class="subtitle">智能文档问答系统 - 基于 DeepSeek + BGE</p>
+        </header>
+
+        <main>
+            <!-- 左侧：文件管理 -->
+            <aside class="sidebar">
+                <section class="upload-section">
+                    <h2>📁 上传文档</h2>
+                    <div class="upload-area" id="dropZone">
+                        <input type="file" id="fileInput" multiple accept=".pdf" hidden>
+                        <div class="upload-hint">
+                            <p>拖拽 PDF 文件到此处</p>
+                            <p>或 <span class="clickable">点击选择</span></p>
+                            <p class="small">支持批量上传，最大 500MB</p>
+                        </div>
+                    </div>
+                    <div id="uploadProgress" class="progress-bar" style="display:none;">
+                        <div class="progress-fill"></div>
+                        <span class="progress-text">0%</span>
+                    </div>
+                </section>
+
+                <section class="file-list-section">
+                    <div class="section-header">
+                        <h2>📄 已上传文件</h2>
+                        <button id="refreshFiles" class="btn-icon" title="刷新">🔄</button>
+                    </div>
+                    <div id="fileList" class="file-list">
+                        <p class="empty">暂无文件</p>
+                    </div>
+                </section>
+
+                <section class="actions-section">
+                    <h2>⚡ 操作</h2>
+                    <div class="config-options">
+                        <label class="checkbox">
+                            <input type="checkbox" id="useHyde" checked>
+                            <span>启用 HyDE</span>
+                        </label>
+                        <label class="checkbox">
+                            <input type="checkbox" id="useRerank" checked>
+                            <span>启用 Rerank</span>
+                        </label>
+                    </div>
+                    <div class="action-buttons">
+                        <button id="buildIndex" class="btn btn-primary" disabled>
+                            🚀 生成向量库
+                        </button>
+                        <button id="clearAll" class="btn btn-danger">
+                            🗑️ 清空所有
+                        </button>
+                    </div>
+                    <div id="indexProgress" class="progress-bar" style="display:none;">
+                        <div class="progress-fill"></div>
+                        <span class="progress-text">处理中...</span>
+                    </div>
+                </section>
+            </aside>
+
+            <!-- 右侧：问答界面 -->
+            <section class="chat-section">
+                <div class="chat-header">
+                    <h2>💬 智能问答</h2>
+                    <span id="statusBadge" class="badge">未就绪</span>
+                </div>
+                
+                <div id="chatMessages" class="chat-messages">
+                    <div class="welcome-message">
+                        <h3>👋 欢迎使用 RAG Web</h3>
+                        <p>使用步骤：</p>
+                        <ol>
+                            <li>左侧上传 PDF 文档（可多选）</li>
+                            <li>点击"生成向量库"建立索引</li>
+                            <li>在下方输入框提问</li>
+                        </ol>
+                    </div>
+                </div>
+
+                <div class="chat-input-area">
+                    <div class="input-wrapper">
+                        <textarea 
+                            id="queryInput" 
+                            placeholder="输入你的问题..." 
+                            rows="3"
+                            disabled
+                        ></textarea>
+                        <button id="sendQuery" class="btn btn-send" disabled>
+                            📤
+                        </button>
+                    </div>
+                    <div class="input-hint">
+                        <span id="indexedCount">已索引: 0 个文件</span>
+                        <span id="useHydeStatus">HyDE: 开启</span>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <footer>
+            <p>Powered by DeepSeek + BGE + ChromaDB | 自动检测设备: CPU/MPS/CUDA</p>
+        </footer>
+    </div>
+
+    <!-- Toast 提示 -->
+    <div id="toast" class="toast"></div>
+
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
